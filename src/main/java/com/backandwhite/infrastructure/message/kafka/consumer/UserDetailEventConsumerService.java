@@ -1,0 +1,80 @@
+package com.backandwhite.infrastructure.message.kafka.consumer;
+
+import com.backandwhite.application.usecase.CustomerUseCase;
+import com.backandwhite.application.usecase.ProfileUseCase;
+import com.backandwhite.common.constants.AppConstants;
+import com.backandwhite.core.kafka.avro.CustomerRegisteredEvent;
+import com.backandwhite.core.kafka.avro.OrderCreatedEvent;
+import com.backandwhite.core.kafka.avro.OrderDeliveredEvent;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+/**
+ * Consumes events to build and enrich customer profiles:
+ * - customer.registered → auto-create UserProfile
+ * - order.created → track order counts
+ * - order.delivered → update last order date
+ */
+@Log4j2
+@Service
+@RequiredArgsConstructor
+@ConditionalOnProperty(name = "spring.kafka.enabled", havingValue = "true")
+public class UserDetailEventConsumerService {
+
+    private final ProfileUseCase profileUseCase;
+    private final CustomerUseCase customerUseCase;
+
+    @KafkaListener(topics = AppConstants.KAFKA_TOPIC_CUSTOMER_REGISTERED, groupId = AppConstants.KAFKA_GROUP_USERDETAIL, containerFactory = "avroKafkaListenerContainerFactory")
+    public void onCustomerRegistered(CustomerRegisteredEvent event) {
+        String userId = str(event.getUserId());
+        log.info("::> Received customer.registered: userId={}, email={}", userId, str(event.getEmail()));
+        try {
+            profileUseCase.getOrCreate(userId);
+            log.info("::> UserProfile auto-created for userId={}", userId);
+        } catch (Exception e) {
+            log.error("::> Failed to auto-create profile for userId={}: {}", userId, e.getMessage(), e);
+        }
+    }
+
+    @KafkaListener(topics = AppConstants.KAFKA_TOPIC_ORDER_CREATED, groupId = AppConstants.KAFKA_GROUP_USERDETAIL, containerFactory = "avroKafkaListenerContainerFactory")
+    public void onOrderCreated(OrderCreatedEvent event) {
+        String userId = str(event.getUserId());
+        String orderId = str(event.getOrderId());
+        log.info("::> Received order.created in userdetail: orderId={}, userId={}", orderId, userId);
+        try {
+            CharSequence totalAmountCs = event.getTotalAmount();
+            BigDecimal total = totalAmountCs != null
+                    ? new BigDecimal(totalAmountCs.toString())
+                    : BigDecimal.ZERO;
+            profileUseCase.incrementOrderMetrics(userId, total);
+        } catch (Exception e) {
+            log.error("::> Failed to update order metrics for userId={}: {}", userId, e.getMessage(), e);
+        }
+    }
+
+    @KafkaListener(topics = AppConstants.KAFKA_TOPIC_ORDER_DELIVERED, groupId = AppConstants.KAFKA_GROUP_USERDETAIL, containerFactory = "avroKafkaListenerContainerFactory")
+    public void onOrderDelivered(OrderDeliveredEvent event) {
+        String userId = str(event.getUserId());
+        String orderId = str(event.getOrderId());
+        log.info("::> Received order.delivered in userdetail: orderId={}, userId={}", orderId, userId);
+        try {
+            String tsStr = str(event.getTimestamp());
+            Instant deliveredAt = (tsStr != null && !tsStr.isBlank())
+                    ? Instant.parse(tsStr)
+                    : Instant.now();
+            profileUseCase.updateLastOrderDate(userId, deliveredAt);
+        } catch (Exception e) {
+            log.error("::> Failed to update lastOrderDate for userId={}: {}", userId, e.getMessage(), e);
+        }
+    }
+
+    private String str(CharSequence cs) {
+        return cs != null ? cs.toString() : null;
+    }
+}

@@ -1,0 +1,21 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mic-userdetailservice:local
+    restart: unless-stopped
+    environment:
+      PROFILE: local
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5408/db08
+      SPRING_DATASOURCE_USERNAME: user08
+      SPRING_DATASOURCE_PASSWORD: pass08
+      SPRING_DATA_REDIS_HOST: host.docker.internal
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_DATABASE: 8
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9092
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "6008:8080"
