@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 @Log4j2
@@ -50,7 +51,7 @@ public class CustomerUseCaseImpl implements CustomerUseCase {
                 .loyaltyPoints(profile.getLoyaltyPoints())
                 .memberSince(profile.getMemberSince())
                 .totalOrders(profile.getTotalOrders())
-                .totalSpent(profile.getTotalSpent() != null ? profile.getTotalSpent().doubleValue() : 0.0)
+                .totalSpent(profile.getTotalSpent() != null ? profile.getTotalSpent().getAmount() : BigDecimal.ZERO)
                 .lastOrderDate(profile.getLastOrderDate())
                 .createdAt(profile.getCreatedAt())
                 .updatedAt(profile.getUpdatedAt())

@@ -18,4 +18,6 @@ public interface ProfileUseCase {
     void incrementOrderMetrics(String userId, BigDecimal orderTotal);
 
     void updateLastOrderDate(String userId, Instant deliveredAt);
+
+    void updateLoyaltyPoints(String userId, int totalPoints);
 }

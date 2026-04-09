@@ -4,6 +4,7 @@ import com.backandwhite.application.usecase.CustomerUseCase;
 import com.backandwhite.application.usecase.ProfileUseCase;
 import com.backandwhite.common.constants.AppConstants;
 import com.backandwhite.core.kafka.avro.CustomerRegisteredEvent;
+import com.backandwhite.core.kafka.avro.LoyaltyPointsEarnedEvent;
 import com.backandwhite.core.kafka.avro.OrderCreatedEvent;
 import com.backandwhite.core.kafka.avro.OrderDeliveredEvent;
 import lombok.RequiredArgsConstructor;
@@ -71,6 +72,19 @@ public class UserDetailEventConsumerService {
             profileUseCase.updateLastOrderDate(userId, deliveredAt);
         } catch (Exception e) {
             log.error("::> Failed to update lastOrderDate for userId={}: {}", userId, e.getMessage(), e);
+        }
+    }
+
+    @KafkaListener(topics = AppConstants.KAFKA_TOPIC_LOYALTY_POINTS_EARNED, groupId = AppConstants.KAFKA_GROUP_USERDETAIL, containerFactory = "avroKafkaListenerContainerFactory")
+    public void onLoyaltyPointsEarned(LoyaltyPointsEarnedEvent event) {
+        String userId = str(event.getUserId());
+        int totalPoints = event.getTotalPoints();
+        log.info("::> Received loyalty.points.earned in userdetail: userId={}, earned={}, total={}, tier={}",
+                userId, event.getPointsEarned(), totalPoints, str(event.getTier()));
+        try {
+            profileUseCase.updateLoyaltyPoints(userId, totalPoints);
+        } catch (Exception e) {
+            log.error("::> Failed to update loyalty points for userId={}: {}", userId, e.getMessage(), e);
         }
     }
 

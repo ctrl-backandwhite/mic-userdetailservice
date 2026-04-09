@@ -1,5 +1,6 @@
 package com.backandwhite.domain.model;
 
+import com.backandwhite.common.domain.valueobject.Money;
 import com.backandwhite.domain.valueobject.DocumentType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -7,7 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.With;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -31,7 +31,7 @@ public class UserProfile {
     private String avatarUrl;
     private int loyaltyPoints;
     private int totalOrders;
-    private BigDecimal totalSpent;
+    private Money totalSpent;
     private Instant lastOrderDate;
     private boolean profileSynced;
     private Instant memberSince;

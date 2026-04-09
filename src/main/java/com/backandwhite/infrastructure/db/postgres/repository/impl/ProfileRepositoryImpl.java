@@ -15,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,5 +66,15 @@ public class ProfileRepositoryImpl implements ProfileRepository {
     @Override
     public void deleteByUserId(String userId) {
         jpaRepository.deleteByUserId(userId);
+    }
+
+    @Override
+    public void updateLoyaltyPoints(String userId, int totalPoints) {
+        jpaRepository.updateLoyaltyPointsByUserId(userId, totalPoints);
+    }
+
+    @Override
+    public void updateLastOrderDate(String userId, Instant deliveredAt) {
+        jpaRepository.updateLastOrderDateByUserId(userId, deliveredAt);
     }
 }

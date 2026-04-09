@@ -3,7 +3,11 @@ package com.backandwhite.infrastructure.db.postgres.repository;
 import com.backandwhite.infrastructure.db.postgres.entity.UserProfileEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Optional;
 
 public interface UserProfileJpaRepository extends JpaRepository<UserProfileEntity, String>,
@@ -12,4 +16,12 @@ public interface UserProfileJpaRepository extends JpaRepository<UserProfileEntit
     Optional<UserProfileEntity> findByUserId(String userId);
 
     void deleteByUserId(String userId);
+
+    @Modifying
+    @Query("UPDATE UserProfileEntity u SET u.loyaltyPoints = :points WHERE u.userId = :userId")
+    void updateLoyaltyPointsByUserId(@Param("userId") String userId, @Param("points") int points);
+
+    @Modifying
+    @Query("UPDATE UserProfileEntity u SET u.lastOrderDate = :deliveredAt WHERE u.userId = :userId")
+    void updateLastOrderDateByUserId(@Param("userId") String userId, @Param("deliveredAt") Instant deliveredAt);
 }

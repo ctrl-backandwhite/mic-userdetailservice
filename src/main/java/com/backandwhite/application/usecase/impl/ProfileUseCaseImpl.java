@@ -1,6 +1,7 @@
 package com.backandwhite.application.usecase.impl;
 
 import com.backandwhite.application.usecase.ProfileUseCase;
+import com.backandwhite.common.domain.valueobject.Money;
 import com.backandwhite.domain.model.UserProfile;
 import com.backandwhite.domain.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -86,8 +87,8 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     public void incrementOrderMetrics(String userId, BigDecimal orderTotal) {
         UserProfile profile = getOrCreate(userId);
         profile.setTotalOrders(profile.getTotalOrders() + 1);
-        BigDecimal current = profile.getTotalSpent() != null ? profile.getTotalSpent() : BigDecimal.ZERO;
-        profile.setTotalSpent(current.add(orderTotal));
+        Money current = profile.getTotalSpent() != null ? profile.getTotalSpent() : Money.zero();
+        profile.setTotalSpent(current.add(Money.of(orderTotal)));
         profileRepository.update(profile);
         log.info("Updated order metrics for userId={}: totalOrders={}, totalSpent={}",
                 userId, profile.getTotalOrders(), profile.getTotalSpent());
@@ -96,9 +97,16 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public void updateLastOrderDate(String userId, Instant deliveredAt) {
-        UserProfile profile = getOrCreate(userId);
-        profile.setLastOrderDate(deliveredAt);
-        profileRepository.update(profile);
+        getOrCreate(userId); // ensure profile exists
+        profileRepository.updateLastOrderDate(userId, deliveredAt);
         log.info("Updated lastOrderDate for userId={}: {}", userId, deliveredAt);
+    }
+
+    @Override
+    @Transactional
+    public void updateLoyaltyPoints(String userId, int totalPoints) {
+        getOrCreate(userId); // ensure profile exists
+        profileRepository.updateLoyaltyPoints(userId, totalPoints);
+        log.info("Updated loyaltyPoints for userId={}: {}", userId, totalPoints);
     }
 }

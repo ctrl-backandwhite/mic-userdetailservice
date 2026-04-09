@@ -1,8 +1,11 @@
 package com.backandwhite.infrastructure.db.postgres.entity;
 
+import com.backandwhite.common.domain.valueobject.Money;
+import com.backandwhite.common.domain.valueobject.MoneyConverter;
 import com.backandwhite.common.infrastructure.entity.AuditableEntity;
 import com.backandwhite.domain.valueobject.DocumentType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -15,7 +18,6 @@ import lombok.Setter;
 import lombok.With;
 import lombok.experimental.SuperBuilder;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -70,8 +72,9 @@ public class UserProfileEntity extends AuditableEntity {
     @Column(name = "total_orders")
     private int totalOrders;
 
+    @Convert(converter = MoneyConverter.class)
     @Column(name = "total_spent", precision = 12, scale = 2)
-    private BigDecimal totalSpent;
+    private Money totalSpent;
 
     @Column(name = "last_order_date")
     private Instant lastOrderDate;

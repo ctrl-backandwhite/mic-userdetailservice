@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -22,7 +23,7 @@ public class CustomerDtoOut {
     private int loyaltyPoints;
     private Instant memberSince;
     private int totalOrders;
-    private double totalSpent;
+    private BigDecimal totalSpent;
     private Instant lastOrderDate;
     private Instant createdAt;
     private Instant updatedAt;
