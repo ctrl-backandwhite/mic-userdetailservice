@@ -20,7 +20,7 @@ spring:
     data:
         redis:
             host: localhost
-            port: 6388
+            port: 6379
             database: 8
     liquibase:
-        enabled: false
+        enabled: true
