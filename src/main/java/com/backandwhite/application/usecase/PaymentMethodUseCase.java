@@ -1,7 +1,6 @@
 package com.backandwhite.application.usecase;
 
 import com.backandwhite.domain.model.UserPaymentMethod;
-
 import java.util.List;
 
 public interface PaymentMethodUseCase {

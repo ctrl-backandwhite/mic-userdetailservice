@@ -2,7 +2,6 @@ package com.backandwhite.domain.repository;
 
 import com.backandwhite.common.domain.model.PageResult;
 import com.backandwhite.domain.model.UserProfile;
-
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
@@ -17,8 +16,7 @@ public interface ProfileRepository {
 
     Optional<UserProfile> findByUserId(String userId);
 
-    PageResult<UserProfile> findAll(int page, int size, String sortBy, boolean ascending,
-            Map<String, Object> filters);
+    PageResult<UserProfile> findAll(int page, int size, String sortBy, boolean ascending, Map<String, Object> filters);
 
     void deleteByUserId(String userId);
 

@@ -1,7 +1,6 @@
 package com.backandwhite.domain.repository;
 
 import com.backandwhite.domain.model.UserNotificationPref;
-
 import java.util.Optional;
 
 public interface NotificationPrefRepository {

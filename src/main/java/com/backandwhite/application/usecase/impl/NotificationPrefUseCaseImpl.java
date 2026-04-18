@@ -18,18 +18,12 @@ public class NotificationPrefUseCaseImpl implements NotificationPrefUseCase {
     @Override
     @Transactional
     public UserNotificationPref getOrCreate(String userId) {
-        return notificationPrefRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    log.info("Creating default notification preferences for user: {}", userId);
-                    UserNotificationPref defaults = UserNotificationPref.builder()
-                            .userId(userId)
-                            .emailOrders(true)
-                            .emailPromos(false)
-                            .smsOrders(false)
-                            .smsPromos(false)
-                            .build();
-                    return notificationPrefRepository.save(defaults);
-                });
+        return notificationPrefRepository.findByUserId(userId).orElseGet(() -> {
+            log.info("Creating default notification preferences for user: {}", userId);
+            UserNotificationPref defaults = UserNotificationPref.builder().userId(userId).emailOrders(true)
+                    .emailPromos(false).smsOrders(false).smsPromos(false).build();
+            return notificationPrefRepository.save(defaults);
+        });
     }
 
     @Override

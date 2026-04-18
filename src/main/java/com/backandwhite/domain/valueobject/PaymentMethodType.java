@@ -1,8 +1,5 @@
 package com.backandwhite.domain.valueobject;
 
 public enum PaymentMethodType {
-    CARD,
-    PAYPAL,
-    USDT,
-    BTC
+    CARD, PAYPAL, USDT, BTC
 }

@@ -22,24 +22,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class NotificationPrefController {
 
-        private final NotificationPrefUseCase notificationPrefUseCase;
-        private final NotificationPrefApiMapper mapper;
+    private final NotificationPrefUseCase notificationPrefUseCase;
+    private final NotificationPrefApiMapper mapper;
 
-        @GetMapping
-        public ResponseEntity<NotificationPrefDtoOut> getMyPreferences(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId) {
-                UserNotificationPref pref = notificationPrefUseCase.getOrCreate(userId);
-                return ResponseEntity.ok(mapper.toDto(pref));
-        }
+    @GetMapping
+    @NxUser
+    public ResponseEntity<NotificationPrefDtoOut> getMyPreferences(
+            @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId) {
+        UserNotificationPref pref = notificationPrefUseCase.getOrCreate(userId);
+        return ResponseEntity.ok(mapper.toDto(pref));
+    }
 
-        @PutMapping
-        public ResponseEntity<NotificationPrefDtoOut> updateMyPreferences(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId,
-                        @Valid @RequestBody NotificationPrefDtoIn dtoIn) {
-                UserNotificationPref domain = mapper.toDomain(dtoIn);
-                UserNotificationPref updated = notificationPrefUseCase.update(userId, domain);
-                return ResponseEntity.ok(mapper.toDto(updated));
-        }
+    @PutMapping
+    @NxUser
+    public ResponseEntity<NotificationPrefDtoOut> updateMyPreferences(
+            @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId,
+            @Valid @RequestBody NotificationPrefDtoIn dtoIn) {
+        UserNotificationPref domain = mapper.toDomain(dtoIn);
+        UserNotificationPref updated = notificationPrefUseCase.update(userId, domain);
+        return ResponseEntity.ok(mapper.toDto(updated));
+    }
 }

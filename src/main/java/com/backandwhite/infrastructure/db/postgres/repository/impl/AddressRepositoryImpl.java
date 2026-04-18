@@ -5,13 +5,12 @@ import com.backandwhite.domain.repository.AddressRepository;
 import com.backandwhite.infrastructure.db.postgres.entity.UserAddressEntity;
 import com.backandwhite.infrastructure.db.postgres.mapper.AddressInfraMapper;
 import com.backandwhite.infrastructure.db.postgres.repository.UserAddressJpaRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
@@ -42,9 +41,7 @@ public class AddressRepositoryImpl implements AddressRepository {
 
     @Override
     public List<UserAddress> findByUserId(String userId) {
-        return jpaRepository.findByUserIdOrderByIsDefaultDescCreatedAtDesc(userId)
-                .stream()
-                .map(mapper::toDomain)
+        return jpaRepository.findByUserIdOrderByIsDefaultDescCreatedAtDesc(userId).stream().map(mapper::toDomain)
                 .toList();
     }
 

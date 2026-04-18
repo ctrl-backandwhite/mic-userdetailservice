@@ -20,9 +20,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "user_favorites", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "user_id", "product_id" })
-})
+@Table(name = "user_favorites", uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "product_id"})})
 public class UserFavoriteEntity extends AuditableEntity {
 
     @Id

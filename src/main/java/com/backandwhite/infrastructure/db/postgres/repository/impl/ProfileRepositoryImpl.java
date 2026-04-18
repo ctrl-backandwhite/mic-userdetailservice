@@ -7,6 +7,10 @@ import com.backandwhite.infrastructure.db.postgres.entity.UserProfileEntity;
 import com.backandwhite.infrastructure.db.postgres.mapper.ProfileInfraMapper;
 import com.backandwhite.infrastructure.db.postgres.repository.UserProfileJpaRepository;
 import com.backandwhite.infrastructure.db.postgres.specification.CustomerSpecification;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -14,11 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor

@@ -7,20 +7,18 @@ import com.backandwhite.core.kafka.avro.CustomerRegisteredEvent;
 import com.backandwhite.core.kafka.avro.LoyaltyPointsEarnedEvent;
 import com.backandwhite.core.kafka.avro.OrderCreatedEvent;
 import com.backandwhite.core.kafka.avro.OrderDeliveredEvent;
+import java.math.BigDecimal;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-
 /**
- * Consumes events to build and enrich customer profiles:
- * - customer.registered → auto-create UserProfile
- * - order.created → track order counts
- * - order.delivered → update last order date
+ * Consumes events to build and enrich customer profiles: - customer.registered
+ * → auto-create UserProfile - order.created → track order counts -
+ * order.delivered → update last order date
  */
 @Log4j2
 @Service
@@ -50,9 +48,7 @@ public class UserDetailEventConsumerService {
         log.info("::> Received order.created in userdetail: orderId={}, userId={}", orderId, userId);
         try {
             CharSequence totalAmountCs = event.getTotalAmount();
-            BigDecimal total = totalAmountCs != null
-                    ? new BigDecimal(totalAmountCs.toString())
-                    : BigDecimal.ZERO;
+            BigDecimal total = totalAmountCs != null ? new BigDecimal(totalAmountCs.toString()) : BigDecimal.ZERO;
             profileUseCase.incrementOrderMetrics(userId, total);
         } catch (Exception e) {
             log.error("::> Failed to update order metrics for userId={}: {}", userId, e.getMessage(), e);
@@ -66,9 +62,7 @@ public class UserDetailEventConsumerService {
         log.info("::> Received order.delivered in userdetail: orderId={}, userId={}", orderId, userId);
         try {
             String tsStr = str(event.getTimestamp());
-            Instant deliveredAt = (tsStr != null && !tsStr.isBlank())
-                    ? Instant.parse(tsStr)
-                    : Instant.now();
+            Instant deliveredAt = (tsStr != null && !tsStr.isBlank()) ? Instant.parse(tsStr) : Instant.now();
             profileUseCase.updateLastOrderDate(userId, deliveredAt);
         } catch (Exception e) {
             log.error("::> Failed to update lastOrderDate for userId={}: {}", userId, e.getMessage(), e);
@@ -79,8 +73,8 @@ public class UserDetailEventConsumerService {
     public void onLoyaltyPointsEarned(LoyaltyPointsEarnedEvent event) {
         String userId = str(event.getUserId());
         int totalPoints = event.getTotalPoints();
-        log.info("::> Received loyalty.points.earned in userdetail: userId={}, earned={}, total={}, tier={}",
-                userId, event.getPointsEarned(), totalPoints, str(event.getTier()));
+        log.info("::> Received loyalty.points.earned in userdetail: userId={}, earned={}, total={}, tier={}", userId,
+                event.getPointsEarned(), totalPoints, str(event.getTier()));
         try {
             profileUseCase.updateLoyaltyPoints(userId, totalPoints);
         } catch (Exception e) {

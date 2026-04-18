@@ -2,7 +2,6 @@ package com.backandwhite.domain.repository;
 
 import com.backandwhite.common.domain.model.PageResult;
 import com.backandwhite.domain.model.UserFavorite;
-
 import java.util.Optional;
 
 public interface FavoriteRepository {

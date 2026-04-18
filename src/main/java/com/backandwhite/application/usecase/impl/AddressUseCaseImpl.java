@@ -4,12 +4,11 @@ import com.backandwhite.application.usecase.AddressUseCase;
 import com.backandwhite.domain.exception.Message;
 import com.backandwhite.domain.model.UserAddress;
 import com.backandwhite.domain.repository.AddressRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Log4j2
 @Service

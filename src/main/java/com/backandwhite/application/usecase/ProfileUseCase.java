@@ -1,7 +1,6 @@
 package com.backandwhite.application.usecase;
 
 import com.backandwhite.domain.model.UserProfile;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 

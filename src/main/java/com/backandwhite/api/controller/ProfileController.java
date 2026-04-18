@@ -18,43 +18,41 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ProfileController {
 
-        private final ProfileUseCase profileUseCase;
-        private final ProfileApiMapper mapper;
+    private final ProfileUseCase profileUseCase;
+    private final ProfileApiMapper mapper;
 
-        @GetMapping("/me")
-        public ResponseEntity<UserProfileDtoOut> getMyProfile(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId) {
-                UserProfile profile = profileUseCase.getOrCreate(userId);
-                return ResponseEntity.ok(mapper.toDto(profile));
-        }
+    @GetMapping("/me")
+    @NxUser
+    public ResponseEntity<UserProfileDtoOut> getMyProfile(@RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId) {
+        UserProfile profile = profileUseCase.getOrCreate(userId);
+        return ResponseEntity.ok(mapper.toDto(profile));
+    }
 
-        @PutMapping("/me")
-        public ResponseEntity<UserProfileDtoOut> updateMyProfile(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId,
-                        @Valid @RequestBody UserProfileDtoIn dtoIn) {
-                UserProfile domain = mapper.toDomain(dtoIn);
-                UserProfile updated = profileUseCase.update(userId, domain);
-                return ResponseEntity.ok(mapper.toDto(updated));
-        }
+    @PutMapping("/me")
+    @NxUser
+    public ResponseEntity<UserProfileDtoOut> updateMyProfile(
+            @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId, @Valid @RequestBody UserProfileDtoIn dtoIn) {
+        UserProfile domain = mapper.toDomain(dtoIn);
+        UserProfile updated = profileUseCase.update(userId, domain);
+        return ResponseEntity.ok(mapper.toDto(updated));
+    }
 
-        @PutMapping("/me/avatar")
-        public ResponseEntity<UserProfileDtoOut> updateAvatar(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId,
-                        @RequestBody String avatarUrl) {
-                UserProfile updated = profileUseCase.updateAvatar(userId, avatarUrl);
-                return ResponseEntity.ok(mapper.toDto(updated));
-        }
+    @PutMapping("/me/avatar")
+    @NxUser
+    public ResponseEntity<UserProfileDtoOut> updateAvatar(@RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId, @RequestBody String avatarUrl) {
+        UserProfile updated = profileUseCase.updateAvatar(userId, avatarUrl);
+        return ResponseEntity.ok(mapper.toDto(updated));
+    }
 
-        @PutMapping("/me/sync")
-        public ResponseEntity<UserProfileDtoOut> syncIdentity(
-                        @RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
-                        @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId,
-                        @Valid @RequestBody SyncIdentityDtoIn dtoIn) {
-                UserProfile updated = profileUseCase.syncIdentity(userId, dtoIn.getFirstName(), dtoIn.getLastName(),
-                                dtoIn.getNickName(), dtoIn.getEmail());
-                return ResponseEntity.ok(mapper.toDto(updated));
-        }
+    @PutMapping("/me/sync")
+    @NxUser
+    public ResponseEntity<UserProfileDtoOut> syncIdentity(@RequestHeader(AppConstants.HEADER_NX036_AUTH) String nxAuth,
+            @RequestHeader(AppConstants.HEADER_AUTH_EMAIL) String userId, @Valid @RequestBody SyncIdentityDtoIn dtoIn) {
+        UserProfile updated = profileUseCase.syncIdentity(userId, dtoIn.getFirstName(), dtoIn.getLastName(),
+                dtoIn.getNickName(), dtoIn.getEmail());
+        return ResponseEntity.ok(mapper.toDto(updated));
+    }
 }

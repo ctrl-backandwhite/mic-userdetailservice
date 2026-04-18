@@ -5,11 +5,10 @@ import com.backandwhite.domain.repository.NotificationPrefRepository;
 import com.backandwhite.infrastructure.db.postgres.entity.UserNotificationPrefEntity;
 import com.backandwhite.infrastructure.db.postgres.mapper.NotificationPrefInfraMapper;
 import com.backandwhite.infrastructure.db.postgres.repository.UserNotificationPrefJpaRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor

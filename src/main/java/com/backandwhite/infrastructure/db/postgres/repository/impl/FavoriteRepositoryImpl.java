@@ -6,6 +6,8 @@ import com.backandwhite.domain.repository.FavoriteRepository;
 import com.backandwhite.infrastructure.db.postgres.entity.UserFavoriteEntity;
 import com.backandwhite.infrastructure.db.postgres.mapper.FavoriteInfraMapper;
 import com.backandwhite.infrastructure.db.postgres.repository.UserFavoriteJpaRepository;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,9 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -39,8 +38,7 @@ public class FavoriteRepositoryImpl implements FavoriteRepository {
     }
 
     @Override
-    public PageResult<UserFavorite> findByUserId(String userId, int page, int size, String sortBy,
-            boolean ascending) {
+    public PageResult<UserFavorite> findByUserId(String userId, int page, int size, String sortBy, boolean ascending) {
         String field = (sortBy != null && !sortBy.isBlank()) ? sortBy : "createdAt";
         Pageable pageable = PageRequest.of(page, size,
                 ascending ? Sort.by(field).ascending() : Sort.by(field).descending());

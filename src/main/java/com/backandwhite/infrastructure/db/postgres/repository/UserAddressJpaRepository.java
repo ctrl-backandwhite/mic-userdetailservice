@@ -1,11 +1,10 @@
 package com.backandwhite.infrastructure.db.postgres.repository;
 
 import com.backandwhite.infrastructure.db.postgres.entity.UserAddressEntity;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-
-import java.util.List;
 
 public interface UserAddressJpaRepository extends JpaRepository<UserAddressEntity, String> {
 

@@ -4,13 +4,12 @@ import com.backandwhite.application.usecase.ProfileUseCase;
 import com.backandwhite.common.domain.valueobject.Money;
 import com.backandwhite.domain.model.UserProfile;
 import com.backandwhite.domain.repository.ProfileRepository;
+import java.math.BigDecimal;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.Instant;
 
 @Log4j2
 @Service
@@ -22,16 +21,12 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public UserProfile getOrCreate(String userId) {
-        return profileRepository.findByUserId(userId)
-                .orElseGet(() -> {
-                    log.info("Creating new profile for user: {}", userId);
-                    UserProfile newProfile = UserProfile.builder()
-                            .userId(userId)
-                            .loyaltyPoints(0)
-                            .memberSince(Instant.now())
-                            .build();
-                    return profileRepository.save(newProfile);
-                });
+        return profileRepository.findByUserId(userId).orElseGet(() -> {
+            log.info("Creating new profile for user: {}", userId);
+            UserProfile newProfile = UserProfile.builder().userId(userId).loyaltyPoints(0).memberSince(Instant.now())
+                    .build();
+            return profileRepository.save(newProfile);
+        });
     }
 
     @Override
@@ -77,8 +72,8 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
         if (email != null)
             existing.setEmail(email);
         existing.setProfileSynced(true);
-        log.info("Syncing identity for userId={}: firstName={}, lastName={}, nickName={}, email={}",
-                userId, firstName, lastName, nickName, email);
+        log.info("Syncing identity for userId={}: firstName={}, lastName={}, nickName={}, email={}", userId, firstName,
+                lastName, nickName, email);
         return profileRepository.update(existing);
     }
 
@@ -90,8 +85,8 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
         Money current = profile.getTotalSpent() != null ? profile.getTotalSpent() : Money.zero();
         profile.setTotalSpent(current.add(Money.of(orderTotal)));
         profileRepository.update(profile);
-        log.info("Updated order metrics for userId={}: totalOrders={}, totalSpent={}",
-                userId, profile.getTotalOrders(), profile.getTotalSpent());
+        log.info("Updated order metrics for userId={}: totalOrders={}, totalSpent={}", userId, profile.getTotalOrders(),
+                profile.getTotalSpent());
     }
 
     @Override

@@ -10,7 +10,6 @@ import org.mapstruct.Named;
 @Mapper(componentModel = "spring")
 public interface ProfileApiMapper {
 
-
     UserProfileDtoOut toDto(UserProfile domain);
 
     @Mapping(target = "email", qualifiedByName = "mapToLowerCase")
@@ -18,7 +17,6 @@ public interface ProfileApiMapper {
     @Mapping(target = "firstName", qualifiedByName = "capitalize")
     @Mapping(target = "lastName", qualifiedByName = "capitalize")
     UserProfile toDomain(UserProfileDtoIn dtoIn);
-
 
     @Named("mapToLowerCase")
     default String mapToLowerCase(String value) {
