@@ -4,6 +4,8 @@ server:
 spring:
     application:
         name: mic-userdetailservice
+    profiles:
+        active: ${PROFILE:local},kibana
     cache:
         type: caffeine
         caffeine:
