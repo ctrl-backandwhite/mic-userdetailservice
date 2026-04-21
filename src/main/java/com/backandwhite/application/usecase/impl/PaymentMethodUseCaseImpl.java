@@ -27,6 +27,17 @@ public class PaymentMethodUseCaseImpl implements PaymentMethodUseCase {
     @Override
     @Transactional
     public UserPaymentMethod create(String userId, UserPaymentMethod paymentMethod) {
+        // Dedup guard: if the user already has an equivalent method (same
+        // type + identifying fields), return the existing row instead of
+        // creating a duplicate. Idempotent by design so the checkout flow
+        // can blindly call POST every time without polluting the list.
+        UserPaymentMethod duplicate = findDuplicate(userId, paymentMethod);
+        if (duplicate != null) {
+            log.info("::> PaymentMethod dedup: user={} already has equivalent method {} — reusing", userId,
+                    duplicate.getId());
+            return duplicate;
+        }
+
         int count = paymentMethodRepository.countByUserId(userId);
         if (count >= MAX_PAYMENT_METHODS) {
             throw Message.PAYMENT_METHOD_LIMIT_EXCEEDED.toBusinessException(userId);
@@ -40,6 +51,49 @@ public class PaymentMethodUseCaseImpl implements PaymentMethodUseCase {
         }
 
         return paymentMethodRepository.save(paymentMethod);
+    }
+
+    /**
+     * Scans the user's existing payment methods for one that matches the incoming
+     * payload on the identifying fields (type + brand/last4 for cards, email for
+     * PayPal, wallet address for crypto). Returns null if no match — the caller
+     * then saves it as new.
+     */
+    private UserPaymentMethod findDuplicate(String userId, UserPaymentMethod incoming) {
+        if (incoming == null || incoming.getType() == null)
+            return null;
+        List<UserPaymentMethod> existing = paymentMethodRepository.findByUserId(userId);
+        for (UserPaymentMethod pm : existing) {
+            if (pm.getType() != incoming.getType())
+                continue;
+            switch (incoming.getType()) {
+                case CARD -> {
+                    if (eqCaseInsensitive(pm.getBrand(), incoming.getBrand())
+                            && eq(pm.getLast4(), incoming.getLast4())) {
+                        return pm;
+                    }
+                }
+                case PAYPAL -> {
+                    if (eqCaseInsensitive(pm.getPaypalEmail(), incoming.getPaypalEmail())) {
+                        return pm;
+                    }
+                }
+                case USDT, BTC -> {
+                    if (eq(pm.getWalletAddress(), incoming.getWalletAddress())) {
+                        return pm;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean eq(String a, String b) {
+        return a != null && b != null && a.equals(b);
+    }
+
+    private static boolean eqCaseInsensitive(String a, String b) {
+        return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
     }
 
     @Override

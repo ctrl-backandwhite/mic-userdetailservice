@@ -48,6 +48,54 @@ class PaymentMethodUseCaseImplTest {
     }
 
     @Test
+    void create_duplicateCard_returnsExistingWithoutSaving() {
+        // User already has Visa ····1234 → new attempt with same brand+last4
+        // must return the existing row without calling save.
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("m-existing").userId("u1").type(PaymentMethodType.CARD)
+                .brand("VISA").last4("1234").isDefault(true).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.CARD).brand("visa")
+                .last4("1234").build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getId()).isEqualTo("m-existing");
+        verify(repository, never()).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_duplicatePaypal_returnsExisting() {
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("pp-existing").userId("u1")
+                .type(PaymentMethodType.PAYPAL).paypalEmail("jane@mail.com").isDefault(true).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.PAYPAL)
+                .paypalEmail("JANE@Mail.com").build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getId()).isEqualTo("pp-existing");
+        verify(repository, never()).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_differentBrand_sameLast4_savesNew() {
+        // Visa ····1234 already saved — incoming Mastercard ····1234 should
+        // still be persisted (it's a different card, sharing only last 4).
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("m-visa").userId("u1").type(PaymentMethodType.CARD)
+                .brand("VISA").last4("1234").build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+        when(repository.countByUserId("u1")).thenReturn(1);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.CARD).brand("MASTERCARD")
+                .last4("1234").isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getBrand()).isEqualTo("MASTERCARD");
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
     void create_first_setsDefault() {
         when(repository.countByUserId("u1")).thenReturn(0);
         when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
