@@ -34,5 +34,8 @@ public class UserPaymentMethodDtoIn {
 
     private String walletAddress;
 
+    @Size(max = 64)
+    private String stripePaymentMethodId;
+
     private Boolean isDefault;
 }

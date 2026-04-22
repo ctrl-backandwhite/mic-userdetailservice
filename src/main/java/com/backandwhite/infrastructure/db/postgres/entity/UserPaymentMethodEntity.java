@@ -57,6 +57,9 @@ public class UserPaymentMethodEntity extends AuditableEntity {
     @Column(name = "wallet_address", length = 255)
     private String walletAddress;
 
+    @Column(name = "stripe_payment_method_id", length = 64)
+    private String stripePaymentMethodId;
+
     @Column(name = "is_default")
     private Boolean isDefault;
 }

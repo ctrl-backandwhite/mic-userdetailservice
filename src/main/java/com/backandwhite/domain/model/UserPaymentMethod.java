@@ -25,6 +25,7 @@ public class UserPaymentMethod {
     private Integer expiryYear;
     private String paypalEmail;
     private String walletAddress;
+    private String stripePaymentMethodId;
     private Boolean isDefault;
     private Instant createdAt;
     private Instant updatedAt;
