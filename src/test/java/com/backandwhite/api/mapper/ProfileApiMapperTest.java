@@ -70,7 +70,7 @@ class ProfileApiMapperTest {
 
     @Test
     void capitalize_withEmptyString_returnsEmpty() {
-        assertThat(mapper.capitalize("")).isEqualTo("");
+        assertThat(mapper.capitalize("")).isEmpty();
     }
 
     @Test

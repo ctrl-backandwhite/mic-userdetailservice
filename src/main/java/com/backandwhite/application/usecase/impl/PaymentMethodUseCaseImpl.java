@@ -64,28 +64,20 @@ public class PaymentMethodUseCaseImpl implements PaymentMethodUseCase {
             return null;
         List<UserPaymentMethod> existing = paymentMethodRepository.findByUserId(userId);
         for (UserPaymentMethod pm : existing) {
-            if (pm.getType() != incoming.getType())
-                continue;
-            switch (incoming.getType()) {
-                case CARD -> {
-                    if (eqCaseInsensitive(pm.getBrand(), incoming.getBrand())
-                            && eq(pm.getLast4(), incoming.getLast4())) {
-                        return pm;
-                    }
-                }
-                case PAYPAL -> {
-                    if (eqCaseInsensitive(pm.getPaypalEmail(), incoming.getPaypalEmail())) {
-                        return pm;
-                    }
-                }
-                case USDT, BTC -> {
-                    if (eq(pm.getWalletAddress(), incoming.getWalletAddress())) {
-                        return pm;
-                    }
-                }
+            if (pm.getType() == incoming.getType() && matchesByType(pm, incoming)) {
+                return pm;
             }
         }
         return null;
+    }
+
+    private boolean matchesByType(UserPaymentMethod pm, UserPaymentMethod incoming) {
+        return switch (incoming.getType()) {
+            case CARD ->
+                eqCaseInsensitive(pm.getBrand(), incoming.getBrand()) && eq(pm.getLast4(), incoming.getLast4());
+            case PAYPAL -> eqCaseInsensitive(pm.getPaypalEmail(), incoming.getPaypalEmail());
+            case USDT, BTC -> eq(pm.getWalletAddress(), incoming.getWalletAddress());
+        };
     }
 
     private static boolean eq(String a, String b) {

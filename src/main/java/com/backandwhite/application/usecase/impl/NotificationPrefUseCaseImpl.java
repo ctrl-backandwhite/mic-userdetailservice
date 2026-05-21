@@ -18,6 +18,15 @@ public class NotificationPrefUseCaseImpl implements NotificationPrefUseCase {
     @Override
     @Transactional
     public UserNotificationPref getOrCreate(String userId) {
+        return findOrCreate(userId);
+    }
+
+    /**
+     * Internal helper so {@link #update} doesn't call the public
+     * {@code getOrCreate} via {@code this} (Sonar S6809). Runs inside the caller's
+     * transaction.
+     */
+    private UserNotificationPref findOrCreate(String userId) {
         return notificationPrefRepository.findByUserId(userId).orElseGet(() -> {
             log.info("Creating default notification preferences for user: {}", userId);
             UserNotificationPref defaults = UserNotificationPref.builder().userId(userId).emailOrders(true)
@@ -29,7 +38,7 @@ public class NotificationPrefUseCaseImpl implements NotificationPrefUseCase {
     @Override
     @Transactional
     public UserNotificationPref update(String userId, UserNotificationPref pref) {
-        UserNotificationPref existing = getOrCreate(userId);
+        UserNotificationPref existing = findOrCreate(userId);
         existing.setEmailOrders(pref.isEmailOrders());
         existing.setEmailPromos(pref.isEmailPromos());
         existing.setSmsOrders(pref.isSmsOrders());

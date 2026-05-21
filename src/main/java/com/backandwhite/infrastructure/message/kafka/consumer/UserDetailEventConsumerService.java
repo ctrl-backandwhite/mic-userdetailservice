@@ -32,9 +32,21 @@ public class UserDetailEventConsumerService {
     @KafkaListener(topics = AppConstants.KAFKA_TOPIC_CUSTOMER_REGISTERED, groupId = AppConstants.KAFKA_GROUP_USERDETAIL, containerFactory = "avroKafkaListenerContainerFactory")
     public void onCustomerRegistered(CustomerRegisteredEvent event) {
         String userId = str(event.getUserId());
-        log.info("::> Received customer.registered: userId={}, email={}", userId, str(event.getEmail()));
+        String email = str(event.getEmail());
+        String firstName = str(event.getFirstName());
+        String lastName = str(event.getLastName());
+        log.info("::> Received customer.registered: userId={}, email={}", userId, email);
         try {
             profileUseCase.getOrCreate(userId);
+            // Propagate identity fields from auth → userdetail so the storefront
+            // can pre-fill checkout (email/phone) and the profile page right
+            // after signup, instead of showing blank fields until the user
+            // edits their profile manually. Form-login already arrives with
+            // these populated; this branch closes the gap for Google / X /
+            // any future social provider.
+            if (email != null && !email.isBlank()) {
+                profileUseCase.syncIdentity(userId, firstName, lastName, null, email);
+            }
             log.info("::> UserProfile auto-created for userId={}", userId);
         } catch (Exception e) {
             log.error("::> Failed to auto-create profile for userId={}: {}", userId, e.getMessage(), e);

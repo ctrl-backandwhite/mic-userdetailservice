@@ -229,4 +229,117 @@ class PaymentMethodUseCaseImplTest {
 
         assertThatThrownBy(() -> useCase.setDefault("u1", "m1")).isInstanceOf(BusinessException.class);
     }
+
+    @Test
+    void create_withNullType_skipsDedupAndSaves() {
+        // Covers findDuplicate's `incoming.getType() == null` early-return branch.
+        when(repository.countByUserId("u1")).thenReturn(0);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod toCreate = UserPaymentMethod.builder().type(null).isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", toCreate);
+
+        assertThat(result.getIsDefault()).isTrue();
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_existingDifferentType_doesNotMatchAndSaves() {
+        // Covers the `pm.getType() != incoming.getType()` continue branch:
+        // existing PAYPAL row should not be returned as a dup of an incoming CARD.
+        UserPaymentMethod savedPaypal = UserPaymentMethod.builder().id("pp").userId("u1").type(PaymentMethodType.PAYPAL)
+                .paypalEmail("a@b.com").build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(savedPaypal));
+        when(repository.countByUserId("u1")).thenReturn(1);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.CARD).brand("VISA")
+                .last4("1234").isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getBrand()).isEqualTo("VISA");
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_duplicateUsdt_returnsExisting() {
+        // Covers the USDT/BTC switch arm + eq() match on walletAddress.
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("w-existing").userId("u1").type(PaymentMethodType.USDT)
+                .walletAddress("0xabc").isDefault(true).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.USDT).walletAddress("0xabc")
+                .build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getId()).isEqualTo("w-existing");
+        verify(repository, never()).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_duplicateBtc_returnsExisting() {
+        // Covers the BTC arm of the multi-label switch case + eq() match.
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("btc-existing").userId("u1")
+                .type(PaymentMethodType.BTC).walletAddress("bc1qabcd").build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.BTC).walletAddress("bc1qabcd")
+                .build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getId()).isEqualTo("btc-existing");
+        verify(repository, never()).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_cardWithMatchingBrandButNullExistingLast4_savesNew() {
+        // Covers eq() when one side is null (a!=null, b==null) — eq returns false,
+        // so the match fails and we fall through to save a new card.
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("m-old").userId("u1").type(PaymentMethodType.CARD)
+                .brand("VISA").last4(null).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+        when(repository.countByUserId("u1")).thenReturn(1);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.CARD).brand("VISA")
+                .last4("1234").isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getLast4()).isEqualTo("1234");
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_paypalWithNullEmailOnExisting_savesNew() {
+        // Covers eqCaseInsensitive() when one side is null — match fails, save new.
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("pp-old").userId("u1").type(PaymentMethodType.PAYPAL)
+                .paypalEmail(null).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+        when(repository.countByUserId("u1")).thenReturn(1);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.PAYPAL)
+                .paypalEmail("new@mail.com").isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getPaypalEmail()).isEqualTo("new@mail.com");
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
+
+    @Test
+    void create_usdtWithNullExistingWallet_savesNew() {
+        // Covers eq() with a==null branch (existing wallet null, incoming non-null).
+        UserPaymentMethod saved = UserPaymentMethod.builder().id("w-old").userId("u1").type(PaymentMethodType.USDT)
+                .walletAddress(null).build();
+        when(repository.findByUserId("u1")).thenReturn(List.of(saved));
+        when(repository.countByUserId("u1")).thenReturn(1);
+        when(repository.save(any(UserPaymentMethod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserPaymentMethod incoming = UserPaymentMethod.builder().type(PaymentMethodType.USDT).walletAddress("0xnew")
+                .isDefault(false).build();
+        UserPaymentMethod result = useCase.create("u1", incoming);
+
+        assertThat(result.getWalletAddress()).isEqualTo("0xnew");
+        verify(repository).save(any(UserPaymentMethod.class));
+    }
 }

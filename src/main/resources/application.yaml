@@ -12,6 +12,11 @@ spring:
             spec: maximumSize=500,expireAfterWrite=300s
     liquibase:
         change-log: classpath:db/changelog/db.changelog-master.yaml
+    kafka:
+        properties:
+            schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+            auto.register.schemas: ${SCHEMA_REGISTRY_AUTO_REGISTER:true}
+            use.latest.version: false
 
 springdoc:
     api-docs:

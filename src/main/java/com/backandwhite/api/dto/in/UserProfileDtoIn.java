@@ -23,7 +23,7 @@ public class UserProfileDtoIn {
 
     private String email;
 
-    @Pattern(regexp = "^\\+?[0-9]{7,20}$", message = "Invalid phone number format")
+    @Pattern(regexp = "^\\+?\\d{7,20}$", message = "Invalid phone number format")
     private String phone;
 
     @Past(message = "Birth date must be in the past")

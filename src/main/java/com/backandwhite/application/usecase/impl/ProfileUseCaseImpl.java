@@ -21,6 +21,15 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public UserProfile getOrCreate(String userId) {
+        return findOrCreate(userId);
+    }
+
+    /**
+     * Internal helper used by the other transactional methods so they don't call
+     * the public {@code getOrCreate} via {@code this} (Sonar S6809). Runs inside
+     * the caller's transaction.
+     */
+    private UserProfile findOrCreate(String userId) {
         return profileRepository.findByUserId(userId).orElseGet(() -> {
             log.info("Creating new profile for user: {}", userId);
             UserProfile newProfile = UserProfile.builder().userId(userId).loyaltyPoints(0).memberSince(Instant.now())
@@ -32,7 +41,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public UserProfile update(String userId, UserProfile profile) {
-        UserProfile existing = getOrCreate(userId);
+        UserProfile existing = findOrCreate(userId);
         if (profile.getFirstName() != null)
             existing.setFirstName(profile.getFirstName());
         if (profile.getLastName() != null)
@@ -54,7 +63,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public UserProfile updateAvatar(String userId, String avatarUrl) {
-        UserProfile existing = getOrCreate(userId);
+        UserProfile existing = findOrCreate(userId);
         existing.setAvatarUrl(avatarUrl);
         return profileRepository.update(existing);
     }
@@ -62,7 +71,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public UserProfile syncIdentity(String userId, String firstName, String lastName, String nickName, String email) {
-        UserProfile existing = getOrCreate(userId);
+        UserProfile existing = findOrCreate(userId);
         if (firstName != null)
             existing.setFirstName(firstName);
         if (lastName != null)
@@ -80,7 +89,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public void incrementOrderMetrics(String userId, BigDecimal orderTotal) {
-        UserProfile profile = getOrCreate(userId);
+        UserProfile profile = findOrCreate(userId);
         profile.setTotalOrders(profile.getTotalOrders() + 1);
         Money current = profile.getTotalSpent() != null ? profile.getTotalSpent() : Money.zero();
         profile.setTotalSpent(current.add(Money.of(orderTotal)));
@@ -92,7 +101,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public void updateLastOrderDate(String userId, Instant deliveredAt) {
-        getOrCreate(userId); // ensure profile exists
+        findOrCreate(userId); // ensure profile exists
         profileRepository.updateLastOrderDate(userId, deliveredAt);
         log.info("Updated lastOrderDate for userId={}: {}", userId, deliveredAt);
     }
@@ -100,7 +109,7 @@ public class ProfileUseCaseImpl implements ProfileUseCase {
     @Override
     @Transactional
     public void updateLoyaltyPoints(String userId, int totalPoints) {
-        getOrCreate(userId); // ensure profile exists
+        findOrCreate(userId); // ensure profile exists
         profileRepository.updateLoyaltyPoints(userId, totalPoints);
         log.info("Updated loyaltyPoints for userId={}: {}", userId, totalPoints);
     }
